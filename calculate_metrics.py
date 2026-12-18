@@ -1,5 +1,6 @@
 import argparse
 import heapq
+import json
 import math
 import os
 import re
@@ -408,6 +409,22 @@ def main(data_tar, predicted_DMRs_path, output_dir, output_filename):
     cpg_metrics = calculate_cpg_metrics(cpg_labeled_df)
     print("CpG metrics calculated:", cpg_metrics)
 
+    # Save output files to output directory
+        # - three tsv files with: CpG labeled df, predicted DMR coverage df, ground truth coverage df
+        # - one json file with: coverage metrics, CpG metrics
+    cpg_labeled_df.to_csv(os.path.join(output_dir, "cpg_labeled.tsv"), index=False, sep="\t")
+    predicted_dmr_coverage_df.to_csv(os.path.join(output_dir, "predicted_dmr_coverage.tsv"), index=False, sep="\t")
+    ground_truth_coverage_df.to_csv(os.path.join(output_dir, "ground_truth_coverage.tsv"), index=False, sep="\t")
+    metrics = {
+        "coverage": coverage_metrics,
+        "cpg": cpg_metrics
+    }
+    with open(os.path.join(output_dir, "metrics.json"), "w") as f:
+        json.dump(metrics, f, indent=4)
+
+    # zip the output directory into a tar.gz file
+    with tarfile.open(os.path.join(output_dir + ".tar.gz"), "w:gz") as tar:
+        tar.add(output_dir, arcname=os.path.basename(output_dir))
 
 if __name__ == "__main__":
 # Expect main arguments as:
