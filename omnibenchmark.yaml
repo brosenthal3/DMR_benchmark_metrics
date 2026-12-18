@@ -1,0 +1,2 @@
+entrypoints:
+  default: calculate_metrics.py
