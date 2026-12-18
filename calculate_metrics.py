@@ -459,7 +459,7 @@ if __name__ == "__main__":
     argument_parser.add_argument("--name")
     argument_parser.add_argument("--output")
     argument_parser.add_argument("--data")
-    argument_parser.add_argument("--predicted_DMRs")
+    argument_parser.add_argument("--methods.called_DMRs")
 
     args = argument_parser.parse_args()
     data_tar = args.data
