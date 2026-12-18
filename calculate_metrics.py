@@ -459,9 +459,10 @@ if __name__ == "__main__":
     argument_parser.add_argument("--name")
     argument_parser.add_argument("--output")
     argument_parser.add_argument("--data")
-    argument_parser.add_argument("--methods.called_DMRs")
+    argument_parser.add_argument("--methods.called_DMRs", dest="predicted_DMRs")
 
     args = argument_parser.parse_args()
+    print("Arguments received:", args)
     data_tar = args.data
     predicted_DMRs_path = args.predicted_DMRs
 
