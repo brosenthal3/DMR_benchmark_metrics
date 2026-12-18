@@ -32,6 +32,12 @@ def rename_bed_columns(df):
     return df
 
 
+def _normalize_chromosomes(chromosomes):
+    return chromosomes.astype(str).str.replace(
+        r"^chr", "", case=False, regex=True
+    )
+
+
 def assign_cpg_labels(cpg_df, ground_truth_df, predicted_DMRs_df):
     """
     Label each CpG according to whether it falls inside a ground-truth or
@@ -51,7 +57,7 @@ def assign_cpg_labels(cpg_df, ground_truth_df, predicted_DMRs_df):
         raise ValueError("cpg_df must contain a 'position', 'pos', or 'start' column")
 
     result = pd.DataFrame({
-        "chr": cpg_df["chr"].astype(str).to_numpy(),
+        "chr": _normalize_chromosomes(cpg_df["chr"]).to_numpy(),
         "position": pd.to_numeric(cpg_df[position_col], errors="raise").to_numpy(),
     })
 
@@ -195,7 +201,7 @@ def _prepare_dmr_intervals(df, name):
         raise ValueError(f"{name} is missing required columns: {', '.join(sorted(missing))}")
 
     intervals = df[["chr", "start", "end"]].copy()
-    intervals["chr"] = intervals["chr"].astype(str)
+    intervals["chr"] = _normalize_chromosomes(intervals["chr"])
     intervals["start"] = pd.to_numeric(intervals["start"], errors="raise")
     intervals["end"] = pd.to_numeric(intervals["end"], errors="raise")
 
