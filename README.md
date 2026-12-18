@@ -23,6 +23,11 @@ For precision-like metrics we define the following:
     - Over-extended DMRs: $\neg A \land B$ 
 
 ## Omnibenchmark
+
+Requires as input:
+- data (to get ground truth)
+- predicted DMRs
+
 ### Debugging script:
 ```bash
 python calculate_metrics.py --output "metrics=data/output/metrics.tar.gz" --data "./data/metilene_sim.tar.gz" --predicted_DMRs "./data/cyberdmr_predicted_DMRs.bed"
