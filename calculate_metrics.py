@@ -356,6 +356,23 @@ def calculate_coverage_metrics(predicted_dmr_coverage_df, ground_truth_coverage_
     return results
 
 
+def save_and_format_predicted_DMRs(predicted_DMRs_path, output_dir, output_filename):
+    """
+    Save the predicted DMRs file to the output directory and format it as a BED file.
+    """
+    predicted_DMRs_df = pd.read_csv(predicted_DMRs_path, sep="\t", header=detect_header(predicted_DMRs_path))
+    predicted_DMRs_df = rename_bed_columns(predicted_DMRs_df)
+    predicted_DMRs_df["length"] = predicted_DMRs_df["end"] - predicted_DMRs_df["start"]
+    predicted_DMRs_df = predicted_DMRs_df[["chr", "start", "end", "numC", "length", "delta"]]
+
+    # Save the predicted DMRs dataframe to a TSV file in the output directory
+    predicted_DMRs_df.to_csv(os.path.join(output_dir, "predicted_DMRs_formatted.tsv"), index=False, sep="\t")
+
+    # Zip the output directory into a tar.gz file
+    with tarfile.open(output_filename, "w:gz") as tar:
+        tar.add(output_dir, arcname=os.path.basename(output_dir))
+
+
 def main(data_tar, predicted_DMRs_path, output_dir, output_filename):
     # create temp directory for extracted data
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -376,6 +393,9 @@ def main(data_tar, predicted_DMRs_path, output_dir, output_filename):
                     cpg_file = os.path.join(root, file)
             if ground_truth_file and cpg_file:
                 break
+
+        if not ground_truth_file:
+            return None
 
         # read ground truth file into a pandas dataframe
         header = detect_header(ground_truth_file)
@@ -423,8 +443,10 @@ def main(data_tar, predicted_DMRs_path, output_dir, output_filename):
         json.dump(metrics, f, indent=4)
 
     # zip the output directory into a tar.gz file
-    with tarfile.open(os.path.join(output_dir + ".tar.gz"), "w:gz") as tar:
+    with tarfile.open(output_filename, "w:gz") as tar:
         tar.add(output_dir, arcname=os.path.basename(output_dir))
+
+    return metrics
 
 if __name__ == "__main__":
 # Expect main arguments as:
@@ -448,4 +470,10 @@ if __name__ == "__main__":
     output_dir = output_filename.replace(".tar.gz", "")
     os.makedirs(output_dir, exist_ok=True)
 
-    main(data_tar, predicted_DMRs_path, output_dir, output_filename)
+    metrics = main(data_tar, predicted_DMRs_path, output_dir, output_filename)
+
+    if metrics is not None:
+        print(f"Metrics calculated successfully, saved to {output_filename}.")
+    else:
+        print("No ground truth file found in the data tarball. Metrics calculation skipped.")
+        save_and_format_predicted_DMRs(predicted_DMRs_path, output_dir, output_filename)
